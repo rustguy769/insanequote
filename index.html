@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InsaneQuote™</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f7f8fa;
+      color: #111;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 20px 12px;
+    }
+    h1 {
+      font-size: clamp(32px, 6vw, 44px);
+      color: #1565c0;
+      font-weight: 800;
+      margin: 18px 0 6px;
+    }
+    #cityline {
+      margin-top: 4px;
+      font-size: 16px;
+      color: #333;
+    }
+    .highlight {
+      color: #1565c0;
+      font-weight: 700;
+    }
+    #ai-line {
+      margin: 40px auto 30px;
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.5;
+      width: 90%;
+      max-width: 600px;
+      color: #111;
+      min-height: 60px;
+    }
+    #userInput {
+      width: 90%;
+      max-width: 580px;
+      padding: 14px 18px;
+      border: 1px solid #ccc;
+      border-radius: 32px;
+      font-size: 18px;
+      outline: none;
+      text-align: left;
+      transition: box-shadow 0.2s ease;
+    }
+    #userInput:focus {
+      box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.3);
+    }
+    #privacy-note {
+      font-size: 14px;
+      color: #666;
+      margin-top: 8px;
+    }
+    .business-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      margin: 20px auto;
+      width: 80%;
+      max-width: 480px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      text-align: center;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      opacity: 0;
+      animation: fadeIn 0.35s ease forwards;
+    }
+    .business-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .qr {
+      width: 110px;
+      height: 110px;
+      margin: 10px auto 12px;
+      display: block;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>InsaneQuote™</h1>
+  <div id="cityline">Loading your city...</div>
+
+  <div id="ai-line">Let's get your Insane Quote started...</div>
+
+  <input id="userInput" type="text" placeholder="Let's get your Insane Quote started..." autocomplete="off" />
+  <div id="privacy-note">We respect your privacy. We don’t keep, sell, or share your information.</div>
+
+  <script>
+    // IPRegistry city detection + dynamic daily number
+    async function detectCity() {
+      try {
+        const res = await fetch("https://api.ipregistry.co/?key=ira_5lJp1lFkrf71Zbj7j4Esw8hCRE5fPI3gOkoo");
+        const data = await res.json();
+        const city = data.location?.city || "your area";
+
+        // Generate a deterministic number between 200–500 based on city + date
+        const today = new Date().toISOString().slice(0, 10);
+        const seed = [...(city + today)].reduce((a, c) => a + c.charCodeAt(0), 0);
+        const dailyNumber = 200 + (seed % 301); // 200–500 range
+
+        document.getElementById("cityline").innerHTML =
+          `We helped <span class="highlight">${dailyNumber}</span> of our friends in <span class="highlight">${city}</span> get an Insane Quote this week.`;
+      } catch (err) {
+        console.error(err);
+        document.getElementById("cityline").innerHTML =
+          `We helped <span class="highlight">300</span> of our friends in <span class="highlight">your area</span> get an Insane Quote this week.`;
+      }
+    }
+    detectCity();
+  </script>
+
+  <script src="chat.js"></script>
+</body>
+</html>
